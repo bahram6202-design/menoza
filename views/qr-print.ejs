@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>چاپ QR میزها — <%= tenant.name_fa %></title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: Tahoma, sans-serif; text-align: center; direction: rtl; color: #1f2937; margin: 0; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.sub { color: #6b7280; margin: 0 0 22px; font-size: 13px; }
+    .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { border: 1px dashed #c8a45c; border-radius: 12px; padding: 14px; page-break-inside: avoid; }
+    .card img.qr { width: 100%; max-width: 180px; height: auto; display: block; margin: 0 auto 8px; }
+    .card img.barcode { width: 100%; max-width: 220px; height: 56px; object-fit: contain; display: block; margin: 6px auto 0; }
+    .card strong { display: block; font-size: 16px; }
+    .card small { color: #6b7280; font-size: 11px; word-break: break-all; direction: ltr; display: block; margin-top: 4px; }
+    button.no-print { margin: 16px; padding: 10px 22px; background: #1f4d3a; color: #fff; border: 0; border-radius: 8px; cursor: pointer; font-family: inherit; }
+    @media print { button.no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <button class="no-print" onclick="window.print()">🖨️ چاپ</button>
+  <h1><%= tenant.name_fa %></h1>
+  <p class="sub">هر QR مخصوص همان میز است؛ با تغییر منو نیازی به چاپ مجدد نیست.</p>
+  <div class="sheet">
+    <% tables.forEach(function(t){ %>
+    <div class="card">
+      <img class="qr" src="/api/public/qr/<%= t.token %>.png" alt="QR <%= t.label %>" />
+      <strong><%= t.label %></strong>
+      <small><%= qrUrl(t.token) %></small>
+      <img class="barcode" src="/api/public/barcode/table/<%= t.token %>.png" alt="Barcode <%= t.label %>" />
+    </div>
+    <% }); %>
+  </div>
+</body>
+</html>

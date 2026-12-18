@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="<%= tenant.theme_color %>" />
+  <title><%= tenant.name_fa %> | منوی دیجیتال</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  <style>
+    :root {
+      --brand: <%= tenant.theme_color %>;
+      --accent: <%= tenant.accent_color %>;
+    }
+  </style>
+</head>
+<body class="menu-page theme-<%= tenant.theme || 'classic' %> font-<%= tenant.font || 'sans' %>">
+  <header class="menu-header" style="background:var(--brand)">
+    <div class="wrap menu-head-inner">
+      <div class="brand-block">
+        <% if (tenant.logo_url) { %><img class="brand-logo" src="<%= tenant.logo_url %>" alt="" /><% } %>
+        <div>
+          <h1 data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></h1>
+          <small class="powered-by">منوزا<span>.</span> <i>·</i> MENOZA <i>·</i> منوی دیجیتال</small>
+          <% if (tenant.description_fa) { %><p data-fa="<%= tenant.description_fa %>" data-en="<%= tenant.description_en || tenant.description_fa %>"><%= tenant.description_fa %></p><% } %>
+        </div>
+      </div>
+      <div class="menu-head-actions">
+        <% if (tenant.can_lang) { %><button class="icon-btn" id="langToggle" title="English">EN</button><% } %>
+        <% if (tenant.phone) { %><a class="icon-btn" href="tel:<%= tenant.phone %>" title="تماس">☎</a><% } %>
+        <% if (tenant.can_order) { %><button class="cart-btn" id="cartBtn">🛒 <span id="cartCount">0</span></button><% } %>
+      </div>
+    </div>
+  </header>
+
+  <% if (table) { %>
+  <div class="table-chip">📍 <span data-fa="میز <%= table.label %>" data-en="Table <%= table.label %>">میز <%= table.label %></span></div>
+  <% } %>
+
+  <main class="wrap menu-main">
+    <% if (banners.length && tenant.can_banner) { %>
+    <div class="banner-stack">
+      <% banners.forEach(function(b){ %>
+        <a class="banner" <% if (b.link) { %>href="<%= b.link %>"<% } %> style="background:var(--brand)">
+          <% if (b.image_url) { %><img src="<%= b.image_url %>" alt="" /><% } %>
+          <div>
+            <strong data-fa="<%= b.title_fa || '' %>" data-en="<%= b.title_en || b.title_fa || '' %>"><%= b.title_fa || '' %></strong>
+            <% if (b.subtitle_fa) { %><span data-fa="<%= b.subtitle_fa %>" data-en="<%= b.subtitle_fa %>"><%= b.subtitle_fa %></span><% } %>
+          </div>
+          <span class="banner-arrow">←</span>
+        </a>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <div class="menu-toolbar">
+      <input id="searchInput" class="search" type="search" placeholder="جستجوی غذا..." />
+      <% if (menus.length > 1) { %>
+      <div class="menu-switcher">
+        <% menus.forEach(function(m, i){ %>
+        <button class="<%= i === 0 ? 'active' : '' %>" data-menu="<%= m.id %>">
+          <span data-fa="<%= m.name_fa %>" data-en="<%= m.name_en || m.name_fa %>"><%= m.name_fa %></span>
+        </button>
+        <% }); %>
+      </div>
+      <% } %>
+    </div>
+
+    <div id="menuRoot"></div>
+    <p class="menu-empty hidden" id="emptyState">هیچ غذایی پیدا نشد.</p>
+  </main>
+
+  <footer class="menu-footer" style="background:var(--brand)">
+    <div class="wrap">
+      <strong data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></strong>
+      <% if (tenant.address_fa) { %><span data-fa="<%= tenant.address_fa %>" data-en="<%= tenant.address_fa %>"><%= tenant.address_fa %></span><% } %>
+      <% if (tenant.whatsapp) { %><a href="https://wa.me/<%= tenant.whatsapp %>">واتساپ</a><% } %>
+    </div>
+  </footer>
+
+  <button class="agent-fab" id="agentFab" title="دستیار منو">🤖</button>
+  <div class="agent-panel hidden" id="agentPanel">
+    <div class="agent-head"><strong>دستیار منوزا</strong><button class="icon-btn" id="agentClose">✕</button></div>
+    <div class="agent-chat" id="agentChat"><div class="bubble bot">سلام! درباره منو، قیمتها یا سفارش بپرسید.</div></div>
+    <div class="agent-input"><input id="agentInput" placeholder="سوال خود را بنویسید..." /><button class="btn btn-sm" id="agentSend">ارسال</button></div>
+  </div>
+
+  <% if (tenant.can_order) { %>
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="cart-drawer hidden" id="cartDrawer" dir="rtl">
+    <div class="drawer-head">
+      <h3>سفارش شما</h3>
+      <button class="icon-btn" id="closeCart">✕</button>
+    </div>
+    <div class="cart-lines" id="cartLines"></div>
+    <div class="cart-total"><span>جمع:</span><strong id="cartTotal">۰ تومان</strong></div>
+    <div class="cart-fields">
+      <input id="customerName" placeholder="نام شما (اختیاری)" />
+      <input id="customerPhone" placeholder="شماره تماس (اختیاری)" dir="ltr" />
+      <input id="orderNotes" placeholder="یادداشت برای رستوران (اختیاری)" />
+    </div>
+    <button class="btn btn-full" id="submitOrder">ثبت سفارش</button>
+    <button class="btn btn-ghost-dark btn-full" id="whatsappOrder">ارسال به واتساپ</button>
+    <button class="btn btn-ghost-dark btn-full" id="gatewayOrder">پرداخت آنلاین</button>
+    <button class="btn btn-ghost-dark btn-full" id="callWaiter">🔔 فراخواندن سالن دار</button>
+    <p class="cart-msg" id="cartMsg"></p>
+  </aside>
+  <% } %>
+
+  <script id="menuData" type="application/json"><%- JSON.stringify({
+    tenant: { id: tenant.id, slug: tenant.slug, name_fa: tenant.name_fa, name_en: tenant.name_en,
+      whatsapp: tenant.whatsapp, can_order: tenant.can_order, can_lang: tenant.can_lang },
+    menus: menus, categories: categories, items: items,
+    tableToken: table ? table.token : null
+  }).replace(/</g, '\\u003c') %></script>
+  <script src="/js/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=MENOZA digital menu service
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/menu-saas
+EnvironmentFile=/var/www/menu-saas/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

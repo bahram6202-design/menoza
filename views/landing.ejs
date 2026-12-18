@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>منوزا MENOZA | منوی دیجیتال و QR برای رستورانها</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="landing">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/">منوزا<span>.</span> <small>MENOZA</small></a>
+      <nav>
+        <a href="#features">امکانات</a>
+        <a href="#pricing">قیمتها</a>
+        <a class="btn btn-sm" href="/login">ورود / ثبتنام</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <span class="pill">سامانه چندرستورانی منو دیجیتال</span>
+      <h1>منوی رستوران شما،<br><em>همیشه بهروز</em> و روی هر میز</h1>
+      <p>با یک QR ثابت، منو، قیمتها و سفارشها را لحظهای تغییر دهید. برای تک رستوران، هتل، فودکورت یا زنجیره شعبهها.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#pricing">شروع رایگان</a>
+        <a class="btn btn-ghost" href="#features">دیدن امکانات</a>
+      </div>
+      <div class="hero-note">بدون نصب اپلیکیشن ·RTL و فارسی · قابل اجرا روی VPS شما</div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">چرا منوزا؟</span>
+        <h2>همه چیزی که یک رستوران مدرن نیاز دارد</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card feature"><b>🍽️</b><h3>منو دیجیتال</h3><p>عکس، توضیحات، برچسب حساسیت غذایی، آیتم ویژه و ناموجود کردن لحظهای.</p></div>
+        <div class="card feature"><b>🔳</b><h3>QR و بارکد میز</h3><p>هر میز QR مخصوص خودش را دارد؛ مشتری با اسکن، منو و سبد خرید میبیند.</p></div>
+        <div class="card feature"><b>⚡</b><h3>ویرایش آنی</h3><p>قیمتها را دستهای تغییر دهید یا غذای ناموجود را پنهان کنید، بدون چاپ مجدد.</p></div>
+        <div class="card feature"><b>🛒</b><h3>سفارش و پرداخت</h3><p>سفارش سر میز، تحویل و واتساپ؛ درگاه پرداخت هم قابل اتصال است.</p></div>
+        <div class="card feature"><b>🏢</b><h3>چند مستاجر</h3><p>هر رستوران پنل و دامنه/subdomain جداگانه؛ مناسب هتل و فودکورت.</p></div>
+        <div class="card feature"><b>📊</b><h3>آمار و اشتراک</h3><p>بازدیدها، سفارشها و درآمد را ببینید و پلن خود را ارتقا دهید.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">پلنها</span>
+        <h2>از رایگان شروع کنید، هر وقت خواستید ارتقا دهید</h2>
+      </div>
+      <div class="grid-4">
+        <% plans.forEach(function(p){ %>
+        <div class="card price-card">
+          <h3><%= p.name_fa %></h3>
+          <div class="amount"><%= Number(p.price_monthly).toLocaleString('fa-IR') %><small>تومان / ماه</small></div>
+          <ul>
+            <li>تا <%= p.max_items %> آیتم</li>
+            <li><%= p.max_menus %> منو</li>
+            <li><%= p.ordering ? 'سفارش آنلاین' : 'فقط نمایش منو' %></li>
+            <li><%= p.banners ? 'بنر پروموشنال' : 'بدون بنر' %></li>
+            <li><%= p.custom_domain ? 'دامنه اختصاصی' : 'زیر دامنه' %></li>
+          </ul>
+          <a class="btn btn-full" href="/login">شروع کنید</a>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">© <span id="year"><%= new Date().getFullYear() %></span> منوزا MENOZA — ساخته شده برای رستورانهای ایرانی</div>
+  </footer>
+</body>
+</html>

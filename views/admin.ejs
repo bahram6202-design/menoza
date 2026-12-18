@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پنل مدیریت | منوزا MENOZA</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="panel-page">
+  <div class="panel-layout">
+    <aside class="sidebar">
+      <a class="logo" href="/">منوزا<span>.</span></a>
+      <div class="tenant-name"><%= user.name_fa || 'رستوران' %></div>
+      <nav id="sideNav">
+        <button class="active" data-view="overview">📊 نمای کلی</button>
+        <button data-view="items">🍽️ منو و غذاها</button>
+        <button data-view="tables">🔳 میزها و QR</button>
+        <button data-view="banners">🎯 بنرها</button>
+        <button data-view="orders">🧾 سفارشها</button>
+        <button data-view="settings">⚙️ تنظیمات</button>
+        <button data-view="billing">💳 اشتراک و صورتحساب</button>
+      </nav>
+      <button class="logout" id="logout">خروج</button>
+    </aside>
+
+    <main class="panel-main">
+      <header class="panel-top">
+        <h2 id="viewTitle">نمای کلی</h2>
+        <div class="top-actions">
+          <a class="btn btn-sm btn-ghost-dark" id="viewMenuLink" href="#" target="_blank">دیدن منو ↗</a>
+        </div>
+      </header>
+
+      <div class="panel-content">
+        <!-- OVERVIEW -->
+        <section class="view" id="view-overview">
+          <div class="stat-grid">
+            <div class="stat"><span>بازدید منو</span><strong id="statViews">—</strong></div>
+            <div class="stat"><span>سفارشها</span><strong id="statOrders">—</strong></div>
+            <div class="stat"><span>درآمد پرداختشده</span><strong id="statRevenue">—</strong></div>
+            <div class="stat"><span>تعداد غذاها</span><strong id="statItems">—</strong></div>
+          </div>
+          <div class="card">
+            <h3>شروع سریع</h3>
+            <p>منوی خود را پر کنید، میزها را بسازید و QR هر میز را چاپ کنید. تغییرات بلافاصله روی منو ظاهر میشوند.</p>
+            <div class="quick-actions">
+              <button class="btn btn-sm" data-go="items">افزودن غذا</button>
+              <button class="btn btn-sm btn-ghost-dark" data-go="tables">ساخت میز و QR</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ITEMS -->
+        <section class="view hidden" id="view-items">
+          <div class="card">
+            <div class="card-head"><h3>منوها و دستهبندیها</h3><button class="btn btn-sm" id="addMenuBtn">+ منو</button></div>
+            <div id="menuList" class="chip-list"></div>
+            <div class="card-head"><h4>دستهبندیها</h4><button class="btn btn-sm" id="addCatBtn">+ دسته</button></div>
+            <div id="catList" class="chip-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>غذاها</h3>
+              <div class="row"><select id="filterCat"><option value="">همه دستهها</option></select><button class="btn btn-sm" id="addItemBtn">+ غذا</button></div>
+            </div>
+            <div id="itemList" class="item-list"></div>
+          </div>
+        </section>
+
+        <!-- TABLES -->
+        <section class="view hidden" id="view-tables">
+          <div class="card">
+            <div class="card-head"><h3>میزها</h3><div class="row"><input id="newTableLabel" placeholder="مثلاً میز ۵" /><button class="btn btn-sm" id="addTableBtn">+ میز</button></div></div>
+            <div id="tableList" class="table-list"></div>
+            <a class="btn btn-ghost-dark btn-sm" id="printQrBtn" href="#" target="_blank">🖨️ چاپ تمام QRها</a>
+          </div>
+        </section>
+
+        <!-- BANNERS -->
+        <section class="view hidden" id="view-banners">
+          <div class="card">
+            <div class="card-head"><h3>بنرهای پروموشنال</h3><button class="btn btn-sm" id="addBannerBtn">+ بنر</button></div>
+            <div id="bannerList" class="item-list"></div>
+          </div>
+        </section>
+
+        <!-- ORDERS -->
+        <section class="view hidden" id="view-orders">
+          <div class="card"><div id="orderList" class="order-list"></div></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view hidden" id="view-settings">
+          <div class="card">
+            <div class="card-head"><h3>اطلاعات و برند</h3><button class="btn btn-sm" id="saveSettings">ذخیره</button></div>
+            <div class="form-grid" id="settingsForm"></div>
+            <p class="msg" id="settingsMsg"></p>
+          </div>
+        </section>
+
+        <!-- BILLING -->
+        <section class="view hidden" id="view-billing">
+          <div class="card">
+            <h3>پلن فعلی: <span id="currentPlan"></span></h3>
+            <div class="grid-3" id="planCards"></div>
+          </div>
+          <div class="card"><h3>صورتحسابها</h3><div id="invoiceList" class="item-list"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+  <div class="modal hidden" id="modal">
+    <div class="modal-head"><h3 id="modalTitle">ویرایش</h3><button class="icon-btn" id="closeModal">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

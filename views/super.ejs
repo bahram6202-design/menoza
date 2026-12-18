@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>سوپر ادمین | منوزا MENOZA</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="panel-page">
+  <div class="panel-layout">
+    <aside class="sidebar">
+      <a class="logo" href="/">منوزا<span>.</span></a>
+      <div class="tenant-name">مدیریت سامانه</div>
+      <nav>
+        <button class="active" data-view="overview">📊 نمای کلی</button>
+        <button data-view="tenants">🏢 رستورانها</button>
+        <button data-view="plans">💰 پلنها</button>
+        <button data-view="invoices">🧾 صورتحسابها</button>
+      </nav>
+      <button class="logout" id="logout">خروج</button>
+    </aside>
+    <main class="panel-main">
+      <header class="panel-top"><h2 id="viewTitle">نمای کلی</h2></header>
+      <div class="panel-content">
+        <section class="view" id="view-overview">
+          <div class="stat-grid">
+            <div class="stat"><span>رستورانها</span><strong id="superTenants">—</strong></div>
+            <div class="stat"><span>سفارشها</span><strong id="superOrders">—</strong></div>
+            <div class="stat"><span>درآمد</span><strong id="superRevenue">—</strong></div>
+            <div class="stat"><span>بازدیدها</span><strong id="superViews">—</strong></div>
+          </div>
+        </section>
+        <section class="view hidden" id="view-tenants">
+          <div class="card"><div id="tenantTable"></div></div>
+        </section>
+        <section class="view hidden" id="view-plans">
+          <div class="card">
+            <div class="card-head"><h3>پلنها</h3><button class="btn btn-sm" id="addPlanBtn">+ پلن</button></div>
+            <div id="planTable"></div>
+          </div>
+        </section>
+        <section class="view hidden" id="view-invoices">
+          <div class="card"><div id="invoiceTable"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+  <div class="modal hidden" id="modal">
+    <div class="modal-head"><h3 id="modalTitle">ویرایش</h3><button class="icon-btn" id="closeModal">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+  <script src="/js/super.js"></script>
+</body>
+</html>

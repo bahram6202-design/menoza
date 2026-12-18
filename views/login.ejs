@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ورود | منوزا MENOZA</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-box">
+    <a class="logo" href="/">منوزا<span>.</span></a>
+    <div class="tabs">
+      <button class="tab active" data-mode="login">ورود</button>
+      <button class="tab" data-mode="register">ثبتنام رستوران</button>
+      <button class="tab" data-mode="otp">ورود با موبایل</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <label>ایمیل<input type="email" name="email" required placeholder="you@restaurant.ir" /></label>
+      <label>رمز عبور<input type="password" name="password" required placeholder="••••••" /></label>
+      <button class="btn btn-full" type="submit">وارد شوید</button>
+    </form>
+
+    <form id="registerForm" class="auth-form hidden">
+      <label>نام رستوران<input type="text" name="name_fa" required placeholder="مثلاً سفره" /></label>
+      <label>آدرس اختصاصی<input type="text" name="slug" required placeholder="safare" dir="ltr" /></label>
+      <label>ایمیل<input type="email" name="email" required placeholder="you@restaurant.ir" /></label>
+      <label>رمز عبور<input type="password" name="password" required minlength="8" placeholder="حداقل ۸ کاراکتر" /></label>
+      <button class="btn btn-full" type="submit">ایجاد حساب</button>
+    </form>
+
+    <form id="otpForm" class="auth-form hidden">
+      <label>شماره موبایل<input type="tel" name="phone" placeholder="09123456789" dir="ltr" /></label>
+      <div class="row"><button class="btn btn-sm" type="button" id="sendOtp">ارسال کد</button><span id="otpHint" class="hint" style="margin:0"></span></div>
+      <label>کد تأیید<input type="text" name="code" placeholder="۶ رقم" dir="ltr" maxlength="6" /></label>
+      <div id="otpSignup" class="hidden">
+        <label>نام رستوران<input type="text" name="name_fa" placeholder="مثلاً سفره" /></label>
+        <label>آدرس اختصاصی<input type="text" name="slug" placeholder="safare" dir="ltr" /></label>
+      </div>
+      <button class="btn btn-full" type="submit">وارد شوید</button>
+    </form>
+
+    <p class="form-msg" id="msg"></p>
+    <p class="hint">حساب آزمایشی: <code>demo@menu.ir</code> / <code>demo1234</code></p>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tabs .tab');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const otpForm = document.getElementById('otpForm');
+    const msg = document.getElementById('msg');
+
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const mode = t.dataset.mode;
+      loginForm.classList.toggle('hidden', mode !== 'login');
+      registerForm.classList.toggle('hidden', mode !== 'register');
+      otpForm.classList.toggle('hidden', mode !== 'otp');
+      msg.textContent = '';
+    }));
+
+    async function post(url, body) {
+      const r = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'خطا');
+      return data;
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      try {
+        const body = Object.fromEntries(new FormData(loginForm));
+        const res = await post('/api/auth/login', body);
+        location.href = res.role === 'super' ? '/super' : '/admin';
+      } catch (err) { msg.textContent = err.message; msg.classList.add('error'); }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      try {
+        const body = Object.fromEntries(new FormData(registerForm));
+        await post('/api/auth/register', body);
+        location.href = '/admin';
+      } catch (err) { msg.textContent = err.message; msg.classList.add('error'); }
+    });
+
+    document.getElementById('sendOtp').onclick = async () => {
+      msg.textContent = '';
+      const phone = otpForm.elements.phone.value.trim();
+      try {
+        const res = await post('/api/auth/otp/request', { phone });
+        document.getElementById('otpHint').textContent = res.dev_code ? `کد آزمایشی: ${res.dev_code}` : 'کد ارسال شد.';
+        msg.textContent = '';
+      } catch (err) { msg.textContent = err.message; msg.classList.add('error'); }
+    };
+
+    otpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      try {
+        const body = Object.fromEntries(new FormData(otpForm));
+        const res = await post('/api/auth/otp/verify', body);
+        if (res.need_signup) {
+          document.getElementById('otpSignup').classList.remove('hidden');
+          msg.textContent = 'برای حساب جدید، نام رستوران و آدرس اختصاصی را وارد کنید.';
+          return;
+        }
+        location.href = res.role === 'super' ? '/super' : '/admin';
+      } catch (err) { msg.textContent = err.message; msg.classList.add('error'); }
+    });
+  </script>
+</body>
+</html>
