@@ -90,10 +90,13 @@ router.post('/api/auth/login', loginLimiter, wrap(async (req, res) => {
   res.json({ ok: true, role: rows[0].role });
 }));
 
-router.post('/api/auth/logout', (req, res) => {
+router.post('/api/auth/logout', wrap(async (req, res) => {
+  if (req.user && req.user.id) {
+    await query('UPDATE users SET token_version = token_version + 1 WHERE id=$1', [req.user.id]);
+  }
   clearCookie(res);
   res.json({ ok: true });
-});
+}));
 
 // ---------- OTP login ----------
 const otpLimiter = rateLimit({
@@ -245,12 +248,15 @@ router.post('/api/public/order', orderLimiter, wrap(async (req, res) => {
   const method = payment_method === 'mock' ? 'mock' : payment_method === 'gateway' ? 'gateway' : 'whatsapp';
   const { rows: inserted } = await query(
     `INSERT INTO orders (tenant_id,table_id,customer_name,customer_phone,items,total,payment_method,payment_status,notes)
-     VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) RETURNING id,created_at`,
+     VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) RETURNING id,created_at,track_token`,
     [req.tenant.id, tableId, customer_name || null, customer_phone || null,
      JSON.stringify(snapshot), total, method, method === 'mock' ? 'paid' : 'unpaid', notes || null]
   );
 
-  const result = { ok: true, order_id: inserted[0].id, total, method, created_at: inserted[0].created_at };
+  const result = {
+    ok: true, order_id: inserted[0].id, track_token: inserted[0].track_token,
+    total, method, created_at: inserted[0].created_at
+  };
   if (method === 'gateway') {
     const pay = await payments.startPayment({
       tenantId: req.tenant.id, orderId: inserted[0].id, amount: total,

@@ -1,14 +1,15 @@
 {
-  "name": "menu-saas",
+  "name": "menoza",
   "version": "1.0.0",
-  "description": "Multi-tenant digital menu & QR ordering SaaS for restaurants",
+  "description": "منوزا MENOZA — سامانه چندمستاجر منوی دیجیتال رستوران‌ها با QR/بارکد، سفارش، پرداخت و اشتراک",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
     "migrate": "node src/migrate.js",
     "seed": "node src/seed.js",
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "test:smoke": "node tests/smoke.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

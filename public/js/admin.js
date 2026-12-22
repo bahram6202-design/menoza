@@ -51,8 +51,24 @@
     $('#statOrders').textContent = S.stats.orders.toLocaleString('fa-IR');
     $('#statRevenue').textContent = money(S.stats.revenue);
     $('#statItems').textContent = S.items.length.toLocaleString('fa-IR');
+    $('#statCalls').textContent = (S.calls || []).length.toLocaleString('fa-IR');
+    renderOverviewExtras();
     renderMenus(); renderCats(); renderItems(); renderTables();
     renderBanners(); renderOrders(); renderSettings(); renderBilling();
+  }
+
+  function renderOverviewExtras() {
+    $('#callList').innerHTML = (S.calls || []).map(c => `
+      <div class="item-row">
+        <div><strong>${esc(c.table_label || 'بدون میز')}</strong>
+          <small>${new Date(c.created_at).toLocaleString('fa-IR')}</small></div>
+        <span class="chip">در انتظار</span>
+      </div>`).join('') || '<small>فراخوانی ثبت نشده است.</small>';
+    $('#topItemList').innerHTML = (S.topItems || []).map(i => `
+      <div class="item-row">
+        <div><strong>${esc(i.name_fa)}</strong><small>${i.orders_count} سفارش</small></div>
+        <span class="chip">${i.qty} عدد</span>
+      </div>`).join('') || '<small>هنوز سفارشی ثبت نشده است.</small>';
   }
 
   // ---------- menus / categories / items ----------

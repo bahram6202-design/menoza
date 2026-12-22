@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role          TEXT NOT NULL DEFAULT 'owner', -- super | owner | staff
   phone         TEXT UNIQUE,
+  token_version INTEGER NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -226,5 +227,6 @@ CREATE INDEX IF NOT EXISTS idx_tables_token ON tables(token);
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT 'classic';
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS font TEXT NOT NULL DEFAULT 'sans';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT UNIQUE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS description TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS track_token TEXT UNIQUE DEFAULT encode(gen_random_bytes(9),'hex');

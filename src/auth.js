@@ -7,7 +7,7 @@ const COOKIE = 'menusaaS';
 
 function sign(user) {
   return jwt.sign(
-    { id: user.id, tenant_id: user.tenant_id, role: user.role },
+    { id: user.id, tenant_id: user.tenant_id, role: user.role, tv: user.token_version || 0 },
     SECRET,
     { expiresIn: '30d' }
   );
@@ -41,7 +41,7 @@ async function loadUser(req) {
   try {
     const payload = jwt.verify(token, SECRET);
     const { rows } = await query(
-      `SELECT u.id, u.tenant_id, u.email, u.role,
+      `SELECT u.id, u.tenant_id, u.email, u.role, u.token_version,
               t.slug, t.name_fa, t.name_en, t.status, t.theme_color, t.accent_color,
               t.logo_url, t.description_fa, t.description_en, t.address_fa,
               t.phone, t.whatsapp, t.instagram, t.domain, t.plan_id, t.parent_id,
@@ -55,6 +55,7 @@ async function loadUser(req) {
     );
     if (!rows[0]) return null;
     if (rows[0].tenant_id && payload.tenant_id !== rows[0].tenant_id) return null;
+    if ((payload.tv || 0) !== (rows[0].token_version || 0)) return null;
     return rows[0];
   } catch (err) {
     return null;

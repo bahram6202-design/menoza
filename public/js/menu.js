@@ -167,7 +167,11 @@
       if (!r.ok) throw new Error(res.error || 'خطا در ثبت سفارش');
       cart = {}; saveCart();
       cartMsg.classList.remove('error');
-      cartMsg.textContent = `سفارش شماره ${res.order_id} ثبت شد. ✔️`;
+      cartMsg.innerHTML = `سفارش شماره ${res.order_id} ثبت شد. ✔️` +
+        (res.track_token
+          ? ` <a href="/r/${encodeURIComponent(tenant.slug)}?track=${encodeURIComponent(res.track_token)}" style="text-decoration:underline">پیگیری سفارش</a>` +
+            ` <img src="/api/public/barcode/order/${encodeURIComponent(res.track_token)}.png" alt="بارکد سفارش" style="display:block;width:190px;height:48px;object-fit:contain;margin:8px auto 0">`
+          : '');
       if (res.payment_url) { location.href = res.payment_url; return; }
       if (res.mock) { cartMsg.textContent += ' پرداخت آزمایشی تأیید شد.'; }
       if (method !== 'gateway' && tenant.whatsapp) {
@@ -234,6 +238,23 @@
   });
 
   if (langBtn) langBtn.onclick = () => { lang = lang === 'fa' ? 'en' : 'fa'; applyLang(); render(); };
+
+  const track = new URLSearchParams(location.search).get('track');
+  if (track) {
+    fetch('/api/public/order/' + encodeURIComponent(track), { headers: { 'X-Tenant-Slug': tenant.slug || '' } })
+      .then(r => r.json())
+      .then(d => {
+        if (!d.id) return;
+        const statusMap = { new:'جدید', preparing:'در حال آمادهسازی', ready:'آماده', done:'تحویلشده', cancelled:'لغوشده' };
+        const box = document.createElement('div');
+        box.className = 'card track-card';
+        box.style.cssText = 'margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)';
+        box.innerHTML = `<strong>پیگیری سفارش #${d.id}</strong> · وضعیت: <b>${statusMap[d.status] || esc(d.status)}</b>` +
+          ` · پرداخت: ${d.payment_status === 'paid' ? 'پرداختشده' : 'پرداخت نشده'}` +
+          ` · جمع: ${money(d.total)}<br><img src="/api/public/barcode/order/${encodeURIComponent(track)}.png" alt="بارکد سفارش" style="width:190px;height:48px;object-fit:contain;margin-top:8px">`;
+        root.prepend(box);
+      }).catch(() => {});
+  }
 
   render();
   updateCart();

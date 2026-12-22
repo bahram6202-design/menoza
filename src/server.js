@@ -15,6 +15,7 @@ security.assertProductionSecrets();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
@@ -140,6 +141,30 @@ app.use('/api/public/order', resolveTenant);
 app.use('/api/public/call', resolveTenant);
 app.use('/api/public/agent', resolveTenant);
 app.use(routes);
+
+// ---------- SEO: robots & sitemap ----------
+app.get('/robots.txt', (req, res) => {
+  const base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /super\nDisallow: /login\nDisallow: /api/\nSitemap: ${base}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', wrap(async (req, res) => {
+  const base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const { rows } = await query("SELECT slug FROM tenants WHERE status IN ('active','trial') ORDER BY id");
+  const urls = [`<url><loc>${base}/</loc></url>`, ...rows.map(t => `<url><loc>${base}/r/${t.slug}</loc></url>`)];
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`
+  );
+}));
+
+// ---------- Short public menu URL: /[slug] ----------
+const RESERVED_SLUGS = new Set(['www','app','api','admin','panel','static','assets','r','q','super','menu','login','favicon','robots','sitemap']);
+app.get('/:slug', (req, res, next) => {
+  const s = String(req.params.slug || '').toLowerCase();
+  if (!/^[a-z0-9\u0600-\u06ff-]+$/.test(s) || RESERVED_SLUGS.has(s)) return next('route');
+  req.headers['x-tenant-slug'] = s;
+  next();
+}, resolveTenant, renderMenu);
 
 // ---------- Errors ----------
 app.use((req, res) => res.status(404).json({ error: 'not found' }));

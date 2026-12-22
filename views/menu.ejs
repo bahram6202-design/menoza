@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <meta name="theme-color" content="<%= tenant.theme_color %>" />
-  <title><%= tenant.name_fa %> | منوی دیجیتال</title>
+  <title><%= tenant.name_fa %> | منوزا MENOZA — منوی دیجیتال</title>
+  <meta name="description" content="منوی دیجیتال <%= tenant.name_fa %><%= tenant.description_fa ? ' — ' + tenant.description_fa : '' %> | ارائه شده توسط منوزا MENOZA" />
+  <% if (canonical) { %><link rel="canonical" href="<%= canonical %>" /><% } %>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="<%= tenant.name_fa %> | منوزا MENOZA" />
+  <meta property="og:description" content="منوی دیجیتال و سفارش آنلاین <%= tenant.name_fa %>" />
   <link rel="stylesheet" href="/css/app.css" />
   <style>
     :root {
