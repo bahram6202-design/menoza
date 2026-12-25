@@ -1,6 +1,6 @@
 (() => {
   const data = JSON.parse(document.getElementById('menuData').textContent);
-  const { categories, items, menus, tenant, tableToken } = data;
+  const { categories, items, menus, tenant, tableToken, heroImage } = data;
   const root = document.getElementById('menuRoot');
   const catRail = document.getElementById('catRail');
   const search = document.getElementById('searchInput');
@@ -68,8 +68,8 @@
   function openDrawer() { drawer.classList.remove('hidden'); backdrop.classList.remove('hidden'); }
   function closeDrawer() { drawer.classList.add('hidden'); backdrop.classList.add('hidden'); }
 
-  const thumb = (item, cls) => item.image_url
-    ? `<img src="${esc(item.image_url)}" alt="${esc(t(item.name_fa, item.name_en))}" loading="lazy" />`
+  const thumb = (item) => item.image_url
+    ? `<img src="${esc(item.image_url)}" alt="${esc(t(item.name_fa, item.name_en))}" loading="lazy" decoding="async" />`
     : `<span class="thumb-mark" aria-hidden="true">✦</span>`;
 
   function render() {
@@ -104,7 +104,8 @@
 
     visible.forEach(({ cat, catItems }, idx) => {
       shown += catItems.length;
-      const lead = catItems.find(i => i.image_url);
+      // One editorial photo per course; avoid repeating the full-width hero shot.
+      const lead = catItems.find(i => i.image_url && i.image_url !== heroImage) || catItems.find(i => i.image_url);
       const catDesc = cat.description_fa
         ? `<small data-fa="${esc(cat.description_fa)}" data-en="${esc(cat.description_en || cat.description_fa)}">${t(cat.description_fa, cat.description_en)}</small>`
         : `<small>${catItems.length} گزینه</small>`;

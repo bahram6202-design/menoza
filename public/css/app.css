@@ -59,7 +59,7 @@ code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:5px; direction:ltr
 .topbar nav a:not(.btn):hover{color:var(--accent)}
 .hero{
   position:relative;color:#fff;padding:110px 0;
-  background:linear-gradient(135deg,rgba(11,28,21,.94),rgba(17,43,33,.82) 55%,rgba(20,16,12,.78)),url('/images/hero-safare.jpg') center/cover no-repeat;
+  background:linear-gradient(135deg,rgba(11,28,21,.94),rgba(17,43,33,.82) 55%,rgba(20,16,12,.78)),url('/images/hero-safare.webp') center/cover no-repeat;
   border-bottom:2px solid var(--gold);
 }
 .hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}

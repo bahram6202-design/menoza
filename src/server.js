@@ -42,7 +42,9 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.get('/favicon.ico', (req, res) => res.redirect(302, '/favicon.svg'));
-app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h' }));
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0
+}));
 
 app.use(security.originCheck);
 
@@ -113,7 +115,7 @@ async function renderMenu(req, res) {
 
   const bannerImage = banners.rows.find(b => b.image_url);
   const itemImage = items.rows.find(i => i.image_url);
-  const heroImage = (bannerImage && bannerImage.image_url) || (itemImage && itemImage.image_url) || '/images/hero-safare.jpg';
+  const heroImage = (bannerImage && bannerImage.image_url) || (itemImage && itemImage.image_url) || '/images/hero-safare.webp';
 
   res.render('menu', {
     tenant: req.tenant,

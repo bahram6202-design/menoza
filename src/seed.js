@@ -67,16 +67,16 @@ const { hashPassword } = require('./auth');
     if (count.rows[0].c === 0) {
       const cats = [
         ['کبابها', 'Kebabs', [
-          ['چلو کباب اسفنجی', 320000, '/images/dish-chelo-kebab.jpg', 'برنج زعفرانی، کباب برگ و گوجه کبابی', 'ویژه سرآشپز'],
-          ['جوجه کباب زعفرانی', 280000, '/images/dish-joojeh-kebab.jpg', 'مرغ مزهدار با زعفران، سماق و برنج', '']
+          ['چلو کباب اسفنجی', 320000, '/images/hero-safare.webp', 'برنج زعفرانی، کباب برگ و گوجه کبابی', 'ویژه سرآشپز'],
+          ['جوجه کباب زعفرانی', 280000, '/images/dish-joojeh-kebab.webp', 'مرغ مزهدار با زعفران، سماق و برنج', '']
         ]],
         ['خورشها', 'Stews', [
-          ['قرمه سبزی سنتی', 240000, '/images/dish-ghormeh-sabzi.jpg', 'سبزی سرخکرده، لوبیا قرمز و گوشت دیرپز', ''],
-          ['فسنجان اصفهانی', 300000, '/images/dish-fesenjan.jpg', 'گردو، رب انار و مرغ با برنج زعفرانی', 'ویژه سرآشپز']
+          ['قرمه سبزی سنتی', 240000, '/images/dish-ghormeh-sabzi.webp', 'سبزی سرخکرده، لوبیا قرمز و گوشت دیرپز', ''],
+          ['فسنجان اصفهانی', 300000, '/images/dish-fesenjan.webp', 'گردو، رب انار و مرغ با برنج زعفرانی', 'ویژه سرآشپز']
         ]],
         ['نوشیدنیها', 'Drinks', [
-          ['شیر یخ سنتی', 90000, '/images/dish-shir-yakh.jpg', 'شیر سرد، گلاب و هل با پسته', ''],
-          ['قهوه ترک', 75000, '/images/dish-turkish-coffee.jpg', 'قهوه آسیابشده با هل و خرما', '']
+          ['شیر یخ سنتی', 90000, '/images/dish-shir-yakh.webp', 'شیر سرد، گلاب و هل با پسته', ''],
+          ['قهوه ترک', 75000, '/images/dish-turkish-coffee.webp', 'قهوه آسیابشده با هل و خرما', '']
         ]]
       ];
       let pos = 1;
@@ -102,7 +102,7 @@ const { hashPassword } = require('./auth');
     );
     await query(
       `INSERT INTO banners (tenant_id, title_fa, subtitle_fa, image_url, link, position) VALUES
-        ($1,'سفره اصیل ایرانی','طعمهای بهیادماندنی در فضایی آرام','/images/hero-safare.jpg','#menu',1)`, [tid]
+        ($1,'سفره اصیل ایرانی','طعمهای بهیادماندنی در فضایی آرام','/images/hero-safare.webp','#menu',1)`, [tid]
     );
     await query(
       `INSERT INTO subscriptions (tenant_id, plan_id, status) VALUES ($1,(SELECT id FROM plans WHERE slug='pro'),'active')`, [tid]
