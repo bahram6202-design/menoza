@@ -31,7 +31,8 @@ npm start
 
 - منوی دمو: `http://localhost:3000/r/safare` (یا `http://localhost:3000/safare`)
 - ورود پنل: `http://localhost:3000/login`
-- تست یکپارچه (با اجرا بودن سرور): `npm run test:smoke` — ۲۷ سناریو شامل سفارش، پیگیری، QR/بارکد، OTP، خروج، سوپر ادمین و ایزولاسیون دو مستاجر.
+- تست یکپارچه (با اجرا بودن سرور): `npm run test:smoke` — ۲۸ سناریو شامل سفارش، پیگیری، QR/بارکد، OTP، خروج، سوپر ادمین و ایزولاسیون دو مستاجر.
+- تست نمایش موبایل (با اجرا بودن سرور و نصب Google Chrome): `npm run test:mobile` — بررسی عرضهای ۳۹۰×۸۴۴ و ۳۶۰×۷۴۰ برای اسکرول افقی، تصاویر خراب و هدفهای لمسی کوچک.
 
 ## نصب روی VPS (Ubuntu)
 
@@ -143,5 +144,6 @@ views/          قالبهای EJS
 public/         CSS و JavaScript
 deploy/         نمونه nginx و systemd
 ecosystem.config.js  تنظیم خوشه‌ای PM2
-tests/smoke.js  تست یکپارچه دود
+tests/smoke.js        تست یکپارچه دود
+tests/mobile-check.js بررسی نمایش موبایل با Chrome headless (CDP)
 ```
