@@ -66,9 +66,18 @@ const { hashPassword } = require('./auth');
     const count = await query(`SELECT COUNT(*)::int AS c FROM categories WHERE tenant_id=$1`, [tid]);
     if (count.rows[0].c === 0) {
       const cats = [
-        ['کبابها', 'Kebabs', [['چلو کباب اسفنجی', 320000], ['جوجه کباب زعفرانی', 280000]]],
-        ['خورشها', 'Stews', [['قرمه سبزی سنتی', 240000], ['فسنجان اصفهانی', 300000]]],
-        ['نوشیدنیها', 'Drinks', [['شیر یخ سنتی', 90000], ['قهوه ترک', 75000]]]
+        ['کبابها', 'Kebabs', [
+          ['چلو کباب اسفنجی', 320000, '/images/dish-chelo-kebab.jpg', 'برنج زعفرانی، کباب برگ و گوجه کبابی', 'ویژه سرآشپز'],
+          ['جوجه کباب زعفرانی', 280000, '/images/dish-joojeh-kebab.jpg', 'مرغ مزهدار با زعفران، سماق و برنج', '']
+        ]],
+        ['خورشها', 'Stews', [
+          ['قرمه سبزی سنتی', 240000, '/images/dish-ghormeh-sabzi.jpg', 'سبزی سرخکرده، لوبیا قرمز و گوشت دیرپز', ''],
+          ['فسنجان اصفهانی', 300000, '/images/dish-fesenjan.jpg', 'گردو، رب انار و مرغ با برنج زعفرانی', 'ویژه سرآشپز']
+        ]],
+        ['نوشیدنیها', 'Drinks', [
+          ['شیر یخ سنتی', 90000, '/images/dish-shir-yakh.jpg', 'شیر سرد، گلاب و هل با پسته', ''],
+          ['قهوه ترک', 75000, '/images/dish-turkish-coffee.jpg', 'قهوه آسیابشده با هل و خرما', '']
+        ]]
       ];
       let pos = 1;
       for (const [fa, en, items] of cats) {
@@ -77,10 +86,11 @@ const { hashPassword } = require('./auth');
           [tid, menuId, fa, en, pos++]
         );
         let ipos = 1;
-        for (const [name, price] of items) {
+        for (const [name, price, image, desc, badge] of items) {
           await query(
-            `INSERT INTO items (tenant_id, category_id, name_fa, price, position) VALUES ($1,$2,$3,$4,$5)`,
-            [tid, c.rows[0].id, name, price, ipos++]
+            `INSERT INTO items (tenant_id, category_id, name_fa, price, image_url, description_fa, badge_fa, featured, position)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+            [tid, c.rows[0].id, name, price, image, desc, badge || null, badge ? true : false, ipos++]
           );
         }
       }
@@ -91,8 +101,8 @@ const { hashPassword } = require('./auth');
        ON CONFLICT DO NOTHING`, [tid]
     );
     await query(
-      `INSERT INTO banners (tenant_id, title_fa, subtitle_fa, link, position) VALUES
-        ($1,'منوی فصل پاییز','غذاهای گرم و جدید را امتحان کنید','#menu',1)`, [tid]
+      `INSERT INTO banners (tenant_id, title_fa, subtitle_fa, image_url, link, position) VALUES
+        ($1,'سفره اصیل ایرانی','طعمهای بهیادماندنی در فضایی آرام','/images/hero-safare.jpg','#menu',1)`, [tid]
     );
     await query(
       `INSERT INTO subscriptions (tenant_id, plan_id, status) VALUES ($1,(SELECT id FROM plans WHERE slug='pro'),'active')`, [tid]

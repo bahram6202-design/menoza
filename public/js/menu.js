@@ -2,6 +2,7 @@
   const data = JSON.parse(document.getElementById('menuData').textContent);
   const { categories, items, menus, tenant, tableToken } = data;
   const root = document.getElementById('menuRoot');
+  const catRail = document.getElementById('catRail');
   const search = document.getElementById('searchInput');
   const empty = document.getElementById('emptyState');
   const cartBtn = document.getElementById('cartBtn');
@@ -67,6 +68,10 @@
   function openDrawer() { drawer.classList.remove('hidden'); backdrop.classList.remove('hidden'); }
   function closeDrawer() { drawer.classList.add('hidden'); backdrop.classList.add('hidden'); }
 
+  const thumb = (item, cls) => item.image_url
+    ? `<img src="${esc(item.image_url)}" alt="${esc(t(item.name_fa, item.name_en))}" loading="lazy" />`
+    : `<span class="thumb-mark" aria-hidden="true">✦</span>`;
+
   function render() {
     const q = search.value.trim().toLowerCase();
     const cats = categories.filter(c => !activeMenu || c.menu_id === activeMenu);
@@ -80,29 +85,58 @@
     let html = '';
     let shown = 0;
 
-    if (!q && visible.length > 1) {
-      html += '<nav class="cat-nav" aria-label="دستهبندیهای منو">' +
-        visible.map(({ cat }) => `<a href="#cat-${cat.id}">${esc(t(cat.name_fa, cat.name_en))}</a>`).join('') + '</nav>';
+    if (!q && visible.length > 1 && catRail) {
+      catRail.innerHTML = visible.map(({ cat, catItems }, idx) => {
+        const photo = catItems.find(i => i.image_url);
+        return `<a class="cat-circle" href="#cat-${cat.id}" data-target="cat-${cat.id}">
+          <span class="cat-circle-img">${photo ? thumb(photo) : '<span class="thumb-mark">✦</span>'}</span>
+          <span class="cat-circle-label" data-fa="${esc(cat.name_fa)}" data-en="${esc(cat.name_en || cat.name_fa)}">${t(cat.name_fa, cat.name_en)}</span>
+          <span class="cat-circle-num">${String(idx + 1).padStart(2, '0')}</span>
+        </a>`;
+      }).join('');
+      catRail.classList.remove('hidden');
+    } else if (catRail) {
+      catRail.innerHTML = '';
+      catRail.classList.add('hidden');
     }
 
-    visible.forEach(({ cat, catItems }) => {
+    const faNum = n => String(n).toLocaleString('fa-IR').padStart(2, '۰');
+
+    visible.forEach(({ cat, catItems }, idx) => {
       shown += catItems.length;
+      const lead = catItems.find(i => i.image_url);
       const catDesc = cat.description_fa
         ? `<small data-fa="${esc(cat.description_fa)}" data-en="${esc(cat.description_en || cat.description_fa)}">${t(cat.description_fa, cat.description_en)}</small>`
         : `<small>${catItems.length} گزینه</small>`;
 
       html += `<section class="cat-section" id="cat-${cat.id}">
-        <div class="cat-title"><h2 data-fa="${esc(cat.name_fa)}" data-en="${esc(cat.name_en || cat.name_fa)}">${t(cat.name_fa, cat.name_en)}</h2>${catDesc}</div>
-        <div class="item-grid">`;
+        <div class="course-head">
+          <div>
+            <span class="course-num">${faNum(idx + 1)}</span>
+            <h2 data-fa="${esc(cat.name_fa)}" data-en="${esc(cat.name_en || cat.name_fa)}">${t(cat.name_fa, cat.name_en)}</h2>
+            ${catDesc}
+          </div>
+          <span class="course-rule" aria-hidden="true"></span>
+        </div>`;
 
+      if (lead && !q) {
+        html += `<figure class="course-photo">
+          ${thumb(lead)}
+          <figcaption><span>✦</span> <span data-fa="${esc(cat.name_fa)}" data-en="${esc(cat.name_en || cat.name_fa)}">${t(cat.name_fa, cat.name_en)}</span></figcaption>
+        </figure>`;
+      }
+
+      html += '<div class="dish-list">';
       catItems.forEach(i => {
         const allergens = Array.isArray(i.allergens) ? i.allergens : [];
-        html += `<article class="item-card ${i.available ? '' : 'out'} ${i.featured ? 'featured' : ''}">
-          <div class="item-thumb">${i.image_url
-            ? `<img src="${esc(i.image_url)}" alt="${esc(t(i.name_fa, i.name_en))}" loading="lazy">`
-            : '<span aria-hidden="true">🍽️</span>'}</div>
-          <div>
-            <h3 data-fa="${esc(i.name_fa)}" data-en="${esc(i.name_en || i.name_fa)}">${t(i.name_fa, i.name_en)}${i.featured ? ' ⭐' : ''}</h3>
+        html += `<article class="dish-row ${i.available ? '' : 'out'} ${i.featured ? 'featured' : ''}">
+          <div class="dish-thumb ${i.featured ? 'large' : ''}">${thumb(i)}</div>
+          <div class="dish-info">
+            <div class="dish-line">
+              <h3 data-fa="${esc(i.name_fa)}" data-en="${esc(i.name_en || i.name_fa)}">${t(i.name_fa, i.name_en)}${i.featured ? ' <span class="star" aria-label="ویژه">✦</span>' : ''}</h3>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="price">${money(i.price)}</span>
+            </div>
             ${i.description_fa ? `<p data-fa="${esc(i.description_fa)}" data-en="${esc(i.description_en || i.description_fa)}">${t(i.description_fa, i.description_en)}</p>` : ''}
             <div class="tags">
               ${i.badge_fa ? `<span class="tag" data-fa="${esc(i.badge_fa)}" data-en="${esc(i.badge_fa)}">${i.badge_fa}</span>` : ''}
@@ -110,13 +144,11 @@
               ${!i.available ? `<span class="tag bad" data-fa="ناموجود" data-en="Sold out">${lang === 'en' ? 'Sold out' : 'ناموجود'}</span>` : ''}
             </div>
           </div>
-          <div class="item-side">
-            <span class="price">${money(i.price)}</span>
+          <div class="dish-action">
             <button class="add-btn" data-add="${i.id}" aria-label="افزودن ${esc(t(i.name_fa, i.name_en))}" ${!i.available || !tenant.can_order ? 'disabled' : ''}>+</button>
           </div>
         </article>`;
       });
-
       html += '</div></section>';
     });
 
@@ -267,7 +299,22 @@
       }).catch(() => {});
   }
 
+  function initRailSpy() {
+    if (!catRail || !('IntersectionObserver' in window)) return;
+    const links = new Map(Array.from(catRail.querySelectorAll('.cat-circle')).map(a => [a.dataset.target, a]));
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        links.forEach(a => a.classList.remove('active'));
+        const a = links.get(e.target.id);
+        if (a) a.classList.add('active');
+      });
+    }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+    root.querySelectorAll('.cat-section').forEach(s => obs.observe(s));
+  }
+
   render();
+  initRailSpy();
   updateCart();
   applyLang();
 })();

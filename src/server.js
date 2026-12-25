@@ -41,6 +41,7 @@ app.post('/api/pay/stripe/webhook', express.raw({ type: 'application/json' }), a
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.get('/favicon.ico', (req, res) => res.redirect(302, '/favicon.svg'));
 app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h' }));
 
 app.use(security.originCheck);
@@ -110,12 +111,17 @@ async function renderMenu(req, res) {
     ).catch(() => {});
   }
 
+  const bannerImage = banners.rows.find(b => b.image_url);
+  const itemImage = items.rows.find(i => i.image_url);
+  const heroImage = (bannerImage && bannerImage.image_url) || (itemImage && itemImage.image_url) || '/images/hero-safare.jpg';
+
   res.render('menu', {
     tenant: req.tenant,
     menus: menus.rows,
     categories: categories.rows,
     items: items.rows,
     banners: banners.rows,
+    heroImage,
     table,
     baseUrl: process.env.BASE_URL || '',
     canonical: publicUrl(req.tenant, req.originalUrl.includes('?') ? '' : '')

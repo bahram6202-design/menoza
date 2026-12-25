@@ -10,50 +10,54 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="<%= tenant.name_fa %> | منوزا MENOZA" />
   <meta property="og:description" content="منوی دیجیتال و سفارش آنلاین <%= tenant.name_fa %>" />
+  <% if (heroImage) { %><meta property="og:image" content="<%= heroImage %>" /><% } %>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preload" href="/fonts/Vazirmatn-Arabic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="<%= heroImage %>" />
   <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/menu.css" />
   <style>
     :root {
       --brand: <%= tenant.theme_color %>;
       --accent: <%= tenant.accent_color %>;
+      --hero-image: url('<%= heroImage %>');
     }
   </style>
 </head>
 <body class="menu-page theme-<%= tenant.theme || 'classic' %> font-<%= tenant.font || 'sans' %>">
-  <header class="menu-header">
-    <div class="wrap menu-head-inner">
-      <div class="brand-block">
-        <% if (tenant.logo_url) { %><img class="brand-logo" src="<%= tenant.logo_url %>" alt="" /><% } %>
-        <div>
-          <h1 data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></h1>
-          <small class="powered-by">منوزا<span>.</span> <i>·</i> MENOZA <i>·</i> منوی دیجیتال</small>
-          <% if (tenant.description_fa) { %><p data-fa="<%= tenant.description_fa %>" data-en="<%= tenant.description_en || tenant.description_fa %>"><%= tenant.description_fa %></p><% } %>
+  <header class="menu-hero">
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-top">
+        <span class="hero-edition">منوی دیجیتال</span>
+        <div class="menu-head-actions">
+          <% if (tenant.can_lang) { %><button class="icon-btn" id="langToggle" title="English">EN</button><% } %>
+          <% if (tenant.phone) { %><a class="icon-btn" href="tel:<%= tenant.phone %>" title="تماس">☎</a><% } %>
+          <% if (tenant.can_order) { %><button class="cart-btn" id="cartBtn" aria-label="سبد سفارش">🛒 <span id="cartCount">0</span></button><% } %>
         </div>
       </div>
-      <div class="menu-head-actions">
-        <% if (tenant.can_lang) { %><button class="icon-btn" id="langToggle" title="English">EN</button><% } %>
-        <% if (tenant.phone) { %><a class="icon-btn" href="tel:<%= tenant.phone %>" title="تماس">☎</a><% } %>
-        <% if (tenant.can_order) { %><button class="cart-btn" id="cartBtn">🛒 <span id="cartCount">0</span></button><% } %>
+      <div class="hero-body">
+        <% if (tenant.logo_url) { %><img class="brand-logo" src="<%= tenant.logo_url %>" alt="" /><% } %>
+        <span class="hero-eyebrow">✦ &nbsp; آشپزخانه اصیل &nbsp; ✦</span>
+        <h1 data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></h1>
+        <% if (tenant.description_fa) { %><p data-fa="<%= tenant.description_fa %>" data-en="<%= tenant.description_en || tenant.description_fa %>"><%= tenant.description_fa %></p><% } %>
+        <small class="powered-by">ارائهشده توسط <span>منوزا MENOZA</span></small>
       </div>
     </div>
+    <div class="hero-rule" aria-hidden="true"></div>
   </header>
 
   <% if (table) { %>
   <div class="table-chip">📍 <span data-fa="میز <%= table.label %>" data-en="Table <%= table.label %>">میز <%= table.label %></span></div>
   <% } %>
 
-  <main class="wrap menu-main">
-    <div class="menu-intro">
-      <span class="kicker">منوزا MENOZA · منوی دیجیتال</span>
-      <h2>به منوی <%= tenant.name_fa %> خوش آمدید</h2>
-      <div class="ornament"><span>✦</span></div>
-    </div>
-
-    <% if (banners.length && tenant.can_banner) { %>
+  <main class="wrap menu-main" id="menu">
+    <% const visibleBanners = tenant.can_banner ? banners.filter(b => b.image_url !== heroImage) : []; %>
+    <% if (visibleBanners.length) { %>
     <div class="banner-stack">
-      <% banners.forEach(function(b){ %>
-        <a class="banner" <% if (b.link) { %>href="<%= b.link %>"<% } %> style="background:var(--brand)">
-          <% if (b.image_url) { %><img src="<%= b.image_url %>" alt="" /><% } %>
+      <% visibleBanners.forEach(function(b){ %>
+        <a class="banner" <% if (b.link) { %>href="<%= b.link %>"<% } %>>
+          <% if (b.image_url) { %><img src="<%= b.image_url %>" alt="" loading="lazy" /><% } %>
           <div>
             <strong data-fa="<%= b.title_fa || '' %>" data-en="<%= b.title_en || b.title_fa || '' %>"><%= b.title_fa || '' %></strong>
             <% if (b.subtitle_fa) { %><span data-fa="<%= b.subtitle_fa %>" data-en="<%= b.subtitle_fa %>"><%= b.subtitle_fa %></span><% } %>
@@ -65,7 +69,10 @@
     <% } %>
 
     <div class="menu-toolbar">
-      <input id="searchInput" class="search" type="search" placeholder="جستجوی غذا..." />
+      <label class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" class="search" type="search" placeholder="جستجوی غذا..." />
+      </label>
       <% if (menus.length > 1) { %>
       <div class="menu-switcher">
         <% menus.forEach(function(m, i){ %>
@@ -77,19 +84,25 @@
       <% } %>
     </div>
 
+    <div id="catRail" class="cat-rail" aria-label="دستهبندیهای منو"></div>
     <div id="menuRoot"></div>
     <p class="menu-empty hidden" id="emptyState">هیچ غذایی پیدا نشد.</p>
   </main>
 
   <footer class="menu-footer">
-    <div class="wrap">
-      <strong data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></strong>
-      <% if (tenant.address_fa) { %><span data-fa="<%= tenant.address_fa %>" data-en="<%= tenant.address_fa %>"><%= tenant.address_fa %></span><% } %>
-      <% if (tenant.whatsapp) { %><a href="https://wa.me/<%= tenant.whatsapp %>">واتساپ</a><% } %>
+    <div class="wrap footer-inner">
+      <div>
+        <strong data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></strong>
+        <% if (tenant.address_fa) { %><span data-fa="<%= tenant.address_fa %>" data-en="<%= tenant.address_fa %>"><%= tenant.address_fa %></span><% } %>
+      </div>
+      <div class="footer-links">
+        <% if (tenant.whatsapp) { %><a href="https://wa.me/<%= tenant.whatsapp %>">واتساپ</a><% } %>
+        <span>منوزا <b>MENOZA</b> · منوی دیجیتال</span>
+      </div>
     </div>
   </footer>
 
-  <button class="agent-fab" id="agentFab" title="دستیار منو">🤖</button>
+  <button class="agent-fab" id="agentFab" title="دستیار منو" aria-label="دستیار منو">✦</button>
   <div class="agent-panel hidden" id="agentPanel">
     <div class="agent-head"><strong>دستیار منوزا</strong><button class="icon-btn" id="agentClose">✕</button></div>
     <div class="agent-chat" id="agentChat"><div class="bubble bot">سلام! درباره منو، قیمتها یا سفارش بپرسید.</div></div>
