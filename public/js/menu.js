@@ -70,26 +70,37 @@
   function render() {
     const q = search.value.trim().toLowerCase();
     const cats = categories.filter(c => !activeMenu || c.menu_id === activeMenu);
+    const visible = cats.map(cat => ({
+      cat,
+      catItems: items.filter(i =>
+        i.category_id === cat.id &&
+        (!q || (i.name_fa + ' ' + (i.name_en || '') + ' ' + (i.description_fa || '')).toLowerCase().includes(q))
+      )
+    })).filter(x => x.catItems.length);
     let html = '';
     let shown = 0;
 
-    cats.forEach(cat => {
-      const catItems = items.filter(i =>
-        i.category_id === cat.id &&
-        (!q || (i.name_fa + ' ' + (i.name_en || '') + ' ' + (i.description_fa || '')).toLowerCase().includes(q))
-      );
-      if (!catItems.length) return;
-      shown += catItems.length;
+    if (!q && visible.length > 1) {
+      html += '<nav class="cat-nav" aria-label="دستهبندیهای منو">' +
+        visible.map(({ cat }) => `<a href="#cat-${cat.id}">${esc(t(cat.name_fa, cat.name_en))}</a>`).join('') + '</nav>';
+    }
 
-      html += `<section class="cat-section">
-        <div class="cat-title"><h2 data-fa="${esc(cat.name_fa)}" data-en="${esc(cat.name_en || cat.name_fa)}">${t(cat.name_fa, cat.name_en)}</h2>
-        ${cat.description_fa ? `<small data-fa="${esc(cat.description_fa)}" data-en="${esc(cat.description_en || cat.description_fa)}">${t(cat.description_fa, cat.description_en)}</small>` : ''}</div>
+    visible.forEach(({ cat, catItems }) => {
+      shown += catItems.length;
+      const catDesc = cat.description_fa
+        ? `<small data-fa="${esc(cat.description_fa)}" data-en="${esc(cat.description_en || cat.description_fa)}">${t(cat.description_fa, cat.description_en)}</small>`
+        : `<small>${catItems.length} گزینه</small>`;
+
+      html += `<section class="cat-section" id="cat-${cat.id}">
+        <div class="cat-title"><h2 data-fa="${esc(cat.name_fa)}" data-en="${esc(cat.name_en || cat.name_fa)}">${t(cat.name_fa, cat.name_en)}</h2>${catDesc}</div>
         <div class="item-grid">`;
 
       catItems.forEach(i => {
         const allergens = Array.isArray(i.allergens) ? i.allergens : [];
-        html += `<article class="item-card ${i.available ? '' : 'out'}">
-          <div class="item-thumb">${i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : '🍽️'}</div>
+        html += `<article class="item-card ${i.available ? '' : 'out'} ${i.featured ? 'featured' : ''}">
+          <div class="item-thumb">${i.image_url
+            ? `<img src="${esc(i.image_url)}" alt="${esc(t(i.name_fa, i.name_en))}" loading="lazy">`
+            : '<span aria-hidden="true">🍽️</span>'}</div>
           <div>
             <h3 data-fa="${esc(i.name_fa)}" data-en="${esc(i.name_en || i.name_fa)}">${t(i.name_fa, i.name_en)}${i.featured ? ' ⭐' : ''}</h3>
             ${i.description_fa ? `<p data-fa="${esc(i.description_fa)}" data-en="${esc(i.description_en || i.description_fa)}">${t(i.description_fa, i.description_en)}</p>` : ''}
@@ -101,7 +112,7 @@
           </div>
           <div class="item-side">
             <span class="price">${money(i.price)}</span>
-            <button class="add-btn" data-add="${i.id}" ${!i.available || !tenant.can_order ? 'disabled' : ''}>+</button>
+            <button class="add-btn" data-add="${i.id}" aria-label="افزودن ${esc(t(i.name_fa, i.name_en))}" ${!i.available || !tenant.can_order ? 'disabled' : ''}>+</button>
           </div>
         </article>`;
       });

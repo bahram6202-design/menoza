@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="<%= tenant.theme_color %>" />
   <title><%= tenant.name_fa %> | منوزا MENOZA — منوی دیجیتال</title>
   <meta name="description" content="منوی دیجیتال <%= tenant.name_fa %><%= tenant.description_fa ? ' — ' + tenant.description_fa : '' %> | ارائه شده توسط منوزا MENOZA" />
@@ -10,6 +10,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="<%= tenant.name_fa %> | منوزا MENOZA" />
   <meta property="og:description" content="منوی دیجیتال و سفارش آنلاین <%= tenant.name_fa %>" />
+  <link rel="preload" href="/fonts/Vazirmatn-Arabic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/app.css" />
   <style>
     :root {
@@ -19,7 +20,7 @@
   </style>
 </head>
 <body class="menu-page theme-<%= tenant.theme || 'classic' %> font-<%= tenant.font || 'sans' %>">
-  <header class="menu-header" style="background:var(--brand)">
+  <header class="menu-header">
     <div class="wrap menu-head-inner">
       <div class="brand-block">
         <% if (tenant.logo_url) { %><img class="brand-logo" src="<%= tenant.logo_url %>" alt="" /><% } %>
@@ -42,6 +43,12 @@
   <% } %>
 
   <main class="wrap menu-main">
+    <div class="menu-intro">
+      <span class="kicker">منوزا MENOZA · منوی دیجیتال</span>
+      <h2>به منوی <%= tenant.name_fa %> خوش آمدید</h2>
+      <div class="ornament"><span>✦</span></div>
+    </div>
+
     <% if (banners.length && tenant.can_banner) { %>
     <div class="banner-stack">
       <% banners.forEach(function(b){ %>
@@ -74,7 +81,7 @@
     <p class="menu-empty hidden" id="emptyState">هیچ غذایی پیدا نشد.</p>
   </main>
 
-  <footer class="menu-footer" style="background:var(--brand)">
+  <footer class="menu-footer">
     <div class="wrap">
       <strong data-fa="<%= tenant.name_fa %>" data-en="<%= tenant.name_en || tenant.name_fa %>"><%= tenant.name_fa %></strong>
       <% if (tenant.address_fa) { %><span data-fa="<%= tenant.address_fa %>" data-en="<%= tenant.address_fa %>"><%= tenant.address_fa %></span><% } %>
